@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Mente - Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>App Mente</h1>
+            <div class="user-info">
+                <span id="userEmail"></span>
+                <button id="logoutBtn">Logout</button>
+            </div>
+        </header>
+        
+        <main>
+            <div class="add-thought">
+                <h2>Add New Thought</h2>
+                <form id="thoughtForm">
+                    <textarea id="thoughtText" placeholder="What's on your mind?" required></textarea>
+                    <button type="submit">Save Thought</button>
+                </form>
+            </div>
+            
+            <div class="thoughts-list">
+                <h2>Your Thoughts</h2>
+                <div id="thoughtsContainer">
+                    <!-- Thoughts will be loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
