@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { Pool } = require('pg');
+const { initializeDatabase } = require('./config/database');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -10,25 +10,14 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 
-// Database connection
-const pool = new Pool({
-  host: process.env.DB_HOST || 'localhost',
-  port: process.env.DB_PORT || 5432,
-  database: process.env.DB_NAME || 'app_mente_dev',
-  user: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || 'postgres',
-});
+// Routes
+const authRoutes = require('./routes/auth');
+const thoughtsRoutes = require('./routes/thoughts');
 
-// Test database connection
-pool.on('connect', () => {
-  console.log('✅ Connected to PostgreSQL database');
-});
+app.use('/api/auth', authRoutes);
+app.use('/api/thoughts', thoughtsRoutes);
 
-pool.on('error', (err) => {
-  console.error('❌ Database connection error:', err);
-});
-
-// Basic routes for testing
+// Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ 
     status: 'OK', 
@@ -37,8 +26,10 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Database test endpoint
 app.get('/api/test-db', async (req, res) => {
   try {
+    const { pool } = require('./config/database');
     const result = await pool.query('SELECT NOW() as current_time');
     res.json({ 
       status: 'OK', 
@@ -54,9 +45,22 @@ app.get('/api/test-db', async (req, res) => {
   }
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
-  console.log(`📊 Health check: http://localhost:${PORT}/api/health`);
-  console.log(`🗄️  DB test: http://localhost:${PORT}/api/test-db`);
-});
+// Initialize database and start server
+async function startServer() {
+  try {
+    await initializeDatabase();
+    console.log('✅ Database initialized');
+    
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running on http://localhost:${PORT}`);
+      console.log(`📊 Health check: http://localhost:${PORT}/api/health`);
+      console.log(`🔐 Auth endpoints: http://localhost:${PORT}/api/auth`);
+      console.log(`💭 Thoughts endpoints: http://localhost:${PORT}/api/thoughts`);
+    });
+  } catch (error) {
+    console.error('❌ Failed to start server:', error);
+    process.exit(1);
+  }
+}
+
+startServer();

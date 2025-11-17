@@ -1,4 +1,4 @@
-// Basic authentication handling for testing
+// Authentication handling with real API integration
 document.addEventListener('DOMContentLoaded', function() {
   // Check if we're on login or register page
   const loginForm = document.getElementById('loginForm');
@@ -11,6 +11,9 @@ document.addEventListener('DOMContentLoaded', function() {
   if (registerForm) {
     registerForm.addEventListener('submit', handleRegister);
   }
+  
+  // Check if user is already logged in
+  checkAuthStatus();
 });
 
 async function handleLogin(event) {
@@ -20,9 +23,18 @@ async function handleLogin(event) {
   const password = document.getElementById('password').value;
   
   try {
-    // For now, just show a success message
-    showMessage('Login functionality will be implemented in Phase 1.3', 'success');
-    console.log('Login attempt:', { email, password });
+    const response = await window.api.post('/auth/login', { email, password });
+    
+    // Store token and user info
+    localStorage.setItem('token', response.token);
+    localStorage.setItem('user', JSON.stringify(response.user));
+    
+    showMessage('Login successful! Redirecting...', 'success');
+    
+    // Redirect to dashboard after 1 second
+    setTimeout(() => {
+      window.location.href = 'dashboard.html';
+    }, 1000);
   } catch (error) {
     showMessage('Login failed: ' + error.message, 'error');
   }
@@ -40,12 +52,36 @@ async function handleRegister(event) {
     return;
   }
   
+  if (password.length < 6) {
+    showMessage('Password must be at least 6 characters', 'error');
+    return;
+  }
+  
   try {
-    // For now, just show a success message
-    showMessage('Registration functionality will be implemented in Phase 1.3', 'success');
-    console.log('Registration attempt:', { email, password });
+    const response = await window.api.post('/auth/register', { email, password });
+    
+    // Store token and user info
+    localStorage.setItem('token', response.token);
+    localStorage.setItem('user', JSON.stringify(response.user));
+    
+    showMessage('Registration successful! Redirecting...', 'success');
+    
+    // Redirect to dashboard after 1 second
+    setTimeout(() => {
+      window.location.href = 'dashboard.html';
+    }, 1000);
   } catch (error) {
     showMessage('Registration failed: ' + error.message, 'error');
+  }
+}
+
+function checkAuthStatus() {
+  const token = localStorage.getItem('token');
+  const user = localStorage.getItem('user');
+  
+  // If already logged in and on auth pages, redirect to dashboard
+  if (token && user && (window.location.pathname.includes('login.html') || window.location.pathname.includes('register.html'))) {
+    window.location.href = 'dashboard.html';
   }
 }
 
@@ -61,7 +97,9 @@ function showMessage(message, type) {
   
   // Insert at the top of the form
   const form = document.querySelector('form');
-  form.parentNode.insertBefore(messageDiv, form);
+  if (form) {
+    form.parentNode.insertBefore(messageDiv, form);
+  }
   
   // Auto-remove after 5 seconds
   setTimeout(() => {

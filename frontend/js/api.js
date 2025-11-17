@@ -1,12 +1,19 @@
-// Basic API client for testing
+// API client with authentication support
 const API_BASE_URL = 'http://localhost:3001/api';
 
 class ApiClient {
+  getAuthToken() {
+    return localStorage.getItem('token');
+  }
+
   async request(endpoint, options = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
+    const token = this.getAuthToken();
+    
     const config = {
       headers: {
         'Content-Type': 'application/json',
+        ...(token && { 'Authorization': `Bearer ${token}` }),
         ...options.headers,
       },
       ...options,
